@@ -398,6 +398,15 @@ void Window::display()
         }
     }
 
+    // Let Lua adjust the sequence index before selecting and drawing the image.
+    const auto& current = getCurrentSequence();
+    if (current && current->valid && current->player) {
+        auto f = config::get_lua()["on_window_tick"];
+        if (f) {
+            f(this, ImGui::IsWindowFocused());
+        }
+    }
+
     const auto& seq = getCurrentSequence();
     if (!seq) {
         ImGui::End();
@@ -697,11 +706,6 @@ void Window::displaySequence(Sequence& seq)
 
     if (!seq.valid || !seq.player)
         return;
-
-    auto f = config::get_lua()["on_window_tick"];
-    if (f) {
-        f(this, ImGui::IsWindowFocused());
-    }
 
     if (ImGui::IsWindowHovered() || (dragging && !ImGui::IsAnyItemActive())) {
         if (ImGui::IsMouseClicked(1) && !miniviewPanning) {
