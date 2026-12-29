@@ -15,6 +15,11 @@ SHOW_HISTOGRAM = false
 SHOW_MINIVIEW = true
 WINDOW_BORDER = 1
 
+-- Hold one of these keys and move the cursor to adjust from the hovered pixel.
+-- Leave empty to disable; for example, set CURSOR_BRIGHTNESS_KEY = "b".
+CURSOR_BRIGHTNESS_KEY = ""
+CURSOR_COLOR_BALANCE_KEY = ""
+
 DEFAULT_LAYOUT = "grid"
 SATURATIONS = {0.001, 0.01, 0.1}
 DEFAULT_FRAMERATE = 30.0

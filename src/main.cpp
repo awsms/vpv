@@ -779,9 +779,9 @@ static void help()
         B();
         T("shift+mouse scroll: adjust the contrast");
         B();
-        T("shift+mouse motion: adjust the brightness w.r.t the hovered pixel");
+        T("Set CURSOR_BRIGHTNESS_KEY in vpvrc to adjust brightness from the hovered pixel while holding that key and moving the cursor (disabled by default)");
         B();
-        T("shift+alt+mouse motion: same with color balancing");
+        T("Set CURSOR_COLOR_BALANCE_KEY for color balancing with the same gesture (disabled by default)");
     }
 
     if (H("View")) {

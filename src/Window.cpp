@@ -842,24 +842,30 @@ void Window::displaySequence(Sequence& seq)
             }
         }
 
-        // keep track of the cursor when we started shifting
-        static bool isShifting = false;
-        static ImVec2 shiftPos;
+        const std::string brightnessKey = config::get_string("CURSOR_BRIGHTNESS_KEY");
+        const std::string colorBalanceKey = config::get_string("CURSOR_COLOR_BALANCE_KEY");
+        const bool adjustBrightness = !brightnessKey.empty() && isKeyDown(brightnessKey.c_str());
+        const bool adjustColorBalance = !colorBalanceKey.empty() && isKeyDown(colorBalanceKey.c_str());
+        const bool adjusting = adjustBrightness || adjustColorBalance;
+
+        // Keep track of the cursor when the adjustment key was first held.
+        static bool wasAdjusting = false;
+        static ImVec2 startPos;
         static bool isFar;
-        if (isKeyDown("shift")) {
-            if (!isShifting) {
-                shiftPos = ImGui::GetMousePos();
-                isShifting = true;
+        if (adjusting) {
+            if (!wasAdjusting) {
+                startPos = ImGui::GetMousePos();
+                wasAdjusting = true;
                 isFar = false;
             }
         } else {
-            isShifting = false;
+            wasAdjusting = false;
         }
-        if (!isFar) {
-            ImVec2 disp(shiftPos - ImGui::GetMousePos());
+        if (adjusting && !isFar) {
+            ImVec2 disp(startPos - ImGui::GetMousePos());
             isFar = std::hypot(disp.x, disp.y) > 100;
         }
-        if (!ImGui::GetIO().WantCaptureKeyboard && (delta.x || delta.y) && isKeyDown("shift") && isFar) {
+        if (adjusting && (delta.x || delta.y) && isFar) {
             ImVec2 cursor = ImGui::GetMousePos() - clip.Min;
             ImVec2 pos = view.window2image(cursor, displayarea.getCurrentSize(), winSize, factor);
             std::shared_ptr<Image> img = seq.getCurrentImage();
@@ -869,7 +875,7 @@ void Window::displaySequence(Sequence& seq)
                 int n = valids[0] + valids[1] + valids[2];
                 float mean = (v[0] + v[1] + v[2]) / n;
                 if (!std::isnan(mean) && !std::isinf(mean)) {
-                    if (isKeyDown("alt")) {
+                    if (adjustColorBalance) {
                         seq.colormap->center = v;
                     } else {
                         for (int i = 0; i < 3; i++)
